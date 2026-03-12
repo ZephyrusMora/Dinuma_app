@@ -283,7 +283,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#121212',
   },
   header: {
     flexDirection: 'row',
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 15,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#121212',
     zIndex: 100,
   },
   userGreeting: {
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   avatarContainer: {
     width: 45,
     height: 45,
-    backgroundColor: '#334155',
+    backgroundColor: '#262626',
     borderRadius: 22.5,
     overflow: 'hidden',
     borderWidth: 2,
@@ -323,20 +323,20 @@ const styles = StyleSheet.create({
   greetingTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#F8FAFC',
+    color: '#F5F5F5',
     lineHeight: 20,
   },
   greetingSubtitle: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#A3A3A3',
   },
   notifBtn: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: '#262626',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   heroCard: {
-    backgroundColor: '#3a3939',
+    backgroundColor: '#262626',
     borderRadius: 24,
     padding: 25,
     shadowColor: '#000',
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     elevation: 8,
     position: 'relative',
     overflow: 'hidden',
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     marginTop: 10,
   },
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   actionText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#F8FAFC',
+    color: '#F5F5F5',
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#F8FAFC',
+    color: '#F5F5F5',
   },
   seeAll: {
     fontSize: 13,
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   resultItem: {
-    backgroundColor: '#1E293B',
+    backgroundColor: '#262626',
     padding: 16,
     borderRadius: 18,
     flexDirection: 'row',
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   lotteryInfo: {
     flexDirection: 'row',
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   lotteryLogo: {
     width: 42,
     height: 42,
-    backgroundColor: '#334155',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
@@ -509,12 +509,12 @@ const styles = StyleSheet.create({
   lotteryName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#F8FAFC',
+    color: '#F5F5F5',
     marginBottom: 2,
   },
   lotteryDate: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#A3A3A3',
   },
   statusBadge: {
     paddingHorizontal: 12,
@@ -542,11 +542,11 @@ const styles = StyleSheet.create({
     color: '#FBBF24',
   },
   statusLost: {
-    backgroundColor: '#334155',
+    backgroundColor: '#121212',
     borderColor: 'transparent',
   },
   statusLostText: {
-    color: '#94A3B8',
+    color: '#A3A3A3',
   },
   scanOverlay: {
     flex: 1,
