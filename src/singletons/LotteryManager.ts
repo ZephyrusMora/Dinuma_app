@@ -30,6 +30,10 @@ export class LotteryManager {
         return await this.dbService.getUserTickets(userId);
     }
 
+    public async deleteTicket(ticketId: string): Promise<void> {
+        return await this.dbService.deleteTicket(ticketId);
+    }
+
     public async getDrawData(lotteryType: string, drawNumber: number): Promise<any | null> {
         return await this.dbService.getJayaDrawData(lotteryType, drawNumber);
     }

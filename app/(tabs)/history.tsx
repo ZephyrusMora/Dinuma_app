@@ -1,7 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet,
- Text, View, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import {
+    StyleSheet,
+    Text, View, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert, RefreshControl
+} from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUser } from '@clerk/clerk-expo';
@@ -15,6 +17,13 @@ export default function HistoryScreen() {
     const [isLoading, setIsLoading] = useState(false);
     const [activeFilter, setActiveFilter] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
+    const [refreshing, setRefreshing] = useState(false);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await loadTickets();
+        setRefreshing(false);
+    }, [user]);
 
     const filters = [t('history.filterAll'), t('history.filterWins'), t('history.filterPending'), t('history.filterLoss')];
     // we must also map active filter logic
@@ -105,7 +114,11 @@ export default function HistoryScreen() {
                 </ScrollView>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.mainContent}>
+            <ScrollView 
+                showsVerticalScrollIndicator={false} 
+                contentContainerStyle={styles.mainContent}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" colors={['#10B981']} />}
+            >
                 {isLoading ? (
                     <ActivityIndicator size="large" color="#10B981" style={{ marginTop: 50 }} />
                 ) : filteredTickets.length > 0 ? (
@@ -115,7 +128,24 @@ export default function HistoryScreen() {
                         const date = ticket.getScannedAt();
 
                         return (
-                            <TouchableOpacity key={ticket.getId()} style={styles.historyItem} activeOpacity={0.8}>
+                            <TouchableOpacity key={ticket.getId()} style={styles.historyItem} activeOpacity={0.8} onLongPress={() => {
+                                Alert.alert(
+                                    t('history.deleteTitle', { defaultValue: 'Delete Ticket' }),
+                                    t('history.deleteMessage', { defaultValue: 'Are you sure you want to permanently delete this ticket?' }),
+                                    [
+                                        { text: t('history.cancel', { defaultValue: 'Cancel' }), style: 'cancel' },
+                                        { text: t('history.delete', { defaultValue: 'Delete' }), style: 'destructive', onPress: async () => {
+                                            try {
+                                                await lotteryManager.deleteTicket(ticket.getId());
+                                                setTickets(prev => prev.filter(t => t.getId() !== ticket.getId()));
+                                            } catch (error) {
+                                                console.error(error);
+                                                Alert.alert('Error', 'Failed to delete ticket.');
+                                            }
+                                        }}
+                                    ]
+                                );
+                            }}>
                                 <View style={styles.hLeft}>
                                     <View style={styles.hIcon}>
                                         {renderIcon(info)}
@@ -125,6 +155,18 @@ export default function HistoryScreen() {
                                         <Text style={styles.hMeta}>
                                             #{ticket.getDrawNumber()} • {date.toLocaleDateString()}
                                         </Text>
+                                        <View style={styles.hNumbersBox}>
+                                            {ticket.getScannedLetter() && (
+                                                <View style={[styles.miniBall, styles.miniBallLetter]}>
+                                                    <Text style={styles.miniBallLetterText}>{ticket.getScannedLetter()}</Text>
+                                                </View>
+                                            )}
+                                            {ticket.getScannedNumbers().map((num, i) => (
+                                                <View key={i} style={[styles.miniBall, styles.miniBallNumber]}>
+                                                    <Text style={styles.miniBallNumberText}>{num}</Text>
+                                                </View>
+                                            ))}
+                                        </View>
                                     </View>
                                 </View>
                                 <View style={styles.hRight}>
@@ -269,6 +311,43 @@ const styles = StyleSheet.create({
         fontSize: 11,
         color: '#A3A3A3',
         marginTop: 2,
+    },
+    hNumbersBox: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        marginTop: 6,
+        gap: 4,
+    },
+    miniBall: {
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 2,
+        elevation: 2,
+    },
+    miniBallLetter: {
+        backgroundColor: '#EF4444',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    miniBallLetterText: {
+        color: '#FFFFFF',
+        fontSize: 10,
+        fontWeight: '700',
+    },
+    miniBallNumber: {
+        backgroundColor: '#FACC15',
+    },
+    miniBallNumberText: {
+        color: '#000000',
+        fontSize: 10,
+        fontWeight: '700',
     },
     hRight: {
         alignItems: 'flex-end',
