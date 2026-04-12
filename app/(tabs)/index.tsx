@@ -101,18 +101,32 @@ export default function HomeScreen() {
   };
 
   const getLotteryDisplayInfo = (type: string) => {
-    const emojiMap: Record<string, string> = {
-      MAHAJANA_SAMPATHA: "💰",
-      GOVISETHA: "🌾",
-      DHANA_NIDHANAYA: "📦",
-      MEGA_POWER: "⚡",
-      SUBA_DAWASAK: "📅",
+    const infoMap: Record<string, { image: any }> = {
+      MAHAJANA_SAMPATHA: {
+        image: require("../../assets/images/mahajana-sampatha-logo.png"),
+      },
+      GOVISETHA: {
+        image: require("../../assets/images/govisetha-logo.png"),
+      },
+      DHANA_NIDHANAYA: {
+        image: require("../../assets/images/dhana-nidanaya-logo.png"),
+      },
+      MEGA_POWER: {
+        image: require("../../assets/images/mega-power-logo.png"),
+      },
+      SUBA_DAWASAK: {
+        // I noticed this file is missing in assets/images, so using a string fallback to prevent crash
+        image: { uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD" },
+      },
+    };
+    const info = infoMap[type] || {
+      image: require("../../assets/images/nlb-jaya-logo.png"),
     };
     return {
       name: t(`lotteries.${type.toLowerCase().replace(/ /g, "_")}`, {
         defaultValue: type,
       }),
-      emoji: emojiMap[type] || "🎫",
+      ...info,
     };
   };
 
@@ -371,7 +385,10 @@ export default function HomeScreen() {
                 <View key={ticket.getId()} style={styles.resultItem}>
                   <View style={styles.lotteryInfo}>
                     <View style={styles.lotteryLogo}>
-                      <Text style={{ fontSize: 20 }}>{info.emoji}</Text>
+                      <Image 
+                        source={info.image} 
+                        style={{ width: "100%", height: "100%", borderRadius: 12, resizeMode: "cover" }} 
+                      />
                     </View>
                     <View style={styles.lotteryMeta}>
                       <Text style={styles.lotteryName}>{info.name}</Text>
@@ -592,7 +609,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   heroCard: {
     backgroundColor: "#3a3939",

@@ -16,6 +16,7 @@ import {
   ToastAndroid,
   TouchableOpacity,
   View,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -86,8 +87,8 @@ export default function HistoryScreen() {
       t('history.deleteConfirmMessage', 'Are you sure you want to delete draw #{{drawNo}} from your history?', { drawNo }),
       [
         { text: t('history.cancel', 'Cancel'), style: 'cancel' },
-        { 
-          text: t('history.delete', 'Delete'), 
+        {
+          text: t('history.delete', 'Delete'),
           style: 'destructive',
           onPress: () => deleteTicket(ticketId)
         }
@@ -96,36 +97,27 @@ export default function HistoryScreen() {
   };
 
   const getLotteryDisplayInfo = (type: string) => {
-    const infoMap: Record<
-      string,
-      {
-        icon: any;
-        library: "Ionicons" | "MaterialCommunityIcons";
-        color: string;
-      }
-    > = {
+    const infoMap: Record<string, { image: any }> = {
       MAHAJANA_SAMPATHA: {
-        icon: "crown",
-        library: "MaterialCommunityIcons",
-        color: "#FACC15",
+        image: require("../../assets/images/mahajana-sampatha-logo.png"),
       },
-      GOVISETHA: { icon: "leaf", library: "Ionicons", color: "#10B981" },
+      GOVISETHA: {
+        image: require("../../assets/images/govisetha-logo.png"),
+      },
       DHANA_NIDHANAYA: {
-        icon: "wallet-outline",
-        library: "Ionicons",
-        color: "#8B5CF6",
+        // Fixed spelling: your file is dhana-nidanaya-logo.png (missing 'h')
+        image: require("../../assets/images/dhana-nidanaya-logo.png"),
       },
-      MEGA_POWER: { icon: "flash", library: "Ionicons", color: "#3B82F6" },
+      MEGA_POWER: {
+        image: require("../../assets/images/mega-power-logo.png"),
+      },
       SUBA_DAWASAK: {
-        icon: "calendar-outline",
-        library: "Ionicons",
-        color: "#F43F5E",
+        // I noticed this file is missing in assets/images, so using a string fallback to prevent crash
+        image: { uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD" },
       },
     };
     const info = infoMap[type] || {
-      icon: "ticket-outline",
-      library: "Ionicons",
-      color: "#A3A3A3",
+      image: require("../../assets/images/nlb-jaya-logo.png"), 
     };
     return {
       name: t(`lotteries.${type.toLowerCase().replace(/ /g, "_")}`, {
@@ -166,11 +158,11 @@ export default function HistoryScreen() {
   }, [tickets, activeFilter, searchQuery]);
 
   const renderIcon = (info: any) => {
-    if (info.library === "Ionicons") {
-      return <Ionicons name={info.icon} size={22} color={info.color} />;
-    }
     return (
-      <MaterialCommunityIcons name={info.icon} size={24} color={info.color} />
+      <Image
+        source={info.image}
+        style={{ width: "100%", height: "100%", borderRadius: 12, resizeMode: "cover" }}
+      />
     );
   };
 
