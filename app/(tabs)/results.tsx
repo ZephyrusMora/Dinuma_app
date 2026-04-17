@@ -11,6 +11,7 @@ import {
     TextInput,
     TouchableOpacity,
     View,
+    Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -114,64 +115,22 @@ export default function ResultsScreen() {
     }
   };
 
-  // Get lottery styling
+  // Get lottery image styling
   const getLotteryDisplayInfo = (lotteryName: string) => {
     const nameUpper = lotteryName.toUpperCase();
     if (nameUpper.includes("MAHAJANA") || nameUpper.includes("මහජන")) {
-      return {
-        icon: "crown",
-        library: "MaterialCommunityIcons",
-        color: "#FACC15",
-        bg: "rgba(250, 204, 21, 0.1)",
-      };
+      return { image: require("../../assets/images/mahajana-sampatha-logo.png") };
     } else if (nameUpper.includes("GOVI") || nameUpper.includes("ගොවි")) {
-      return {
-        icon: "leaf",
-        library: "Ionicons",
-        color: "#10B981",
-        bg: "rgba(16, 185, 129, 0.1)",
-      };
-    } else if (
-      nameUpper.includes("ADA KOTIPATHI") ||
-      nameUpper.includes("අද කෝටිපති")
-    ) {
-      return {
-        icon: "home",
-        library: "Ionicons",
-        color: "#3B82F6",
-        bg: "rgba(59, 130, 246, 0.1)",
-      };
-    } else if (nameUpper.includes("JATHIKA") || nameUpper.includes("ජාතික")) {
-      return {
-        icon: "star",
-        library: "Ionicons",
-        color: "#A855F7",
-        bg: "rgba(168, 85, 247, 0.1)",
-      };
-    } else if (nameUpper.includes("JAYA") || nameUpper.includes("ජය")) {
-      return {
-        icon: "trophy",
-        library: "Ionicons",
-        color: "#EC4899",
-        bg: "rgba(236, 72, 153, 0.1)",
-      };
+      return { image: require("../../assets/images/govisetha-logo.png") };
+    } else if (nameUpper.includes("DHANA") || nameUpper.includes("ධන")) {
+      return { image: require("../../assets/images/dhana-nidanaya-logo.png") };
+    } else if (nameUpper.includes("MEGA") || nameUpper.includes("මෙගා")) {
+      return { image: require("../../assets/images/mega-power-logo.png") };
+    } else if (nameUpper.includes("SUBA") || nameUpper.includes("සුබ")) {
+      return { image: { uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD" } };
     } else {
-      return {
-        icon: "ticket",
-        library: "Ionicons",
-        color: "#A3A3A3",
-        bg: "rgba(255, 255, 255, 0.1)",
-      };
+      return { image: require("../../assets/images/nlb-jaya-logo.png") };
     }
-  };
-
-  const renderIcon = (info: any) => {
-    if (info.library === "Ionicons") {
-      return <Ionicons name={info.icon} size={20} color={info.color} />;
-    }
-    return (
-      <MaterialCommunityIcons name={info.icon} size={20} color={info.color} />
-    );
   };
 
   return (
@@ -273,10 +232,8 @@ export default function ResultsScreen() {
                 <View key={`${item.idx || index}`} style={styles.resultCard}>
                   <View style={styles.cardHeader}>
                     <View style={styles.lotteryIdentity}>
-                      <View
-                        style={[styles.lottoIcon, { backgroundColor: info.bg }]}
-                      >
-                        {renderIcon(info)}
+                      <View style={styles.lottoIcon}>
+                        <Image source={info.image} style={{ width: "100%", height: "100%", borderRadius: 10, resizeMode: "cover" }} />
                       </View>
                       <View style={styles.lottoDetails}>
                         <Text style={styles.lottoName}>

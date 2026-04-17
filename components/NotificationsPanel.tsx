@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
         bottom: 0,
         right: 0,
         width: width * 0.85,
-        backgroundColor: '#0F172A',
+        backgroundColor: '#121212',
         borderLeftWidth: 1,
         borderColor: 'rgba(255, 255, 255, 0.1)',
         zIndex: 1000,
