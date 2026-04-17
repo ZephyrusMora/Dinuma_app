@@ -43,7 +43,6 @@ export default function HomeScreen() {
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
   const [scannedTicket, setScannedTicket] = useState<Ticket | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [lastRawData, setLastRawData] = useState<string | null>(null);
 
   const scannerService = useRef(new QRScannerService()).current;
   const lotteryManager = useRef(LotteryManager.getInstance()).current;
@@ -174,7 +173,6 @@ export default function HomeScreen() {
   const closeScanner = () => {
     scannerService.stopScanning();
     setScannedTicket(null);
-    setLastRawData(null);
     setIsScannerVisible(false);
   };
 
@@ -435,11 +433,6 @@ export default function HomeScreen() {
                   barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
                   onBarcodeScanned={(result) => {
                     if (result.raw) {
-                      console.log(
-                        "Full scanning result:",
-                        JSON.stringify(result.raw, null, 2),
-                      );
-                      setLastRawData(result.raw);
                       scannerService.handleBarcodeScan(result.raw);
                     }
                   }}
@@ -449,30 +442,6 @@ export default function HomeScreen() {
             </>
           ) : null}
 
-          {/* Always show raw data if available, even if parsing fails or is in progress */}
-          {lastRawData && (
-            <View
-              style={[
-                styles.rawDataTable,
-                { width: "85%", position: "absolute", bottom: 120 },
-              ]}
-            >
-              <Text style={styles.rawDataTitle}>
-                Scanned Raw Data (Testing):
-              </Text>
-              <ScrollView
-                style={styles.rawDataScroll}
-                nestedScrollEnabled={true}
-              >
-                <Text style={styles.rawDataText}>
-                  {lastRawData
-                    .replace(/\t/g, "\\t")
-                    .replace(/\n/g, "\\n")
-                    .replace(/\r/g, "\\r")}
-                </Text>
-              </ScrollView>
-            </View>
-          )}
 
           {scannedTicket && (
             <View style={styles.scanResultContainer}>
@@ -851,31 +820,5 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "500",
     fontSize: 16,
-  },
-  rawDataTable: {
-    marginTop: 20,
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-    borderRadius: 12,
-    padding: 15,
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-  },
-  rawDataTitle: {
-    color: "#94A3B8",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 8,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  rawDataScroll: {
-    maxHeight: 120,
-  },
-  rawDataText: {
-    color: "#10B981",
-    fontSize: 13,
-    fontFamily: "monospace",
-    lineHeight: 18,
   },
 });
