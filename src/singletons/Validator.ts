@@ -35,7 +35,7 @@ export class Validator {
     const drawDate = ticket.getDrawDate();
     const now = new Date();
     const sixMonthsAgo = new Date(now);
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 1);
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
     console.log(`Validator: Draw Date from ticket: ${drawDate.toString()}`);
     console.log(`Validator: Current Time (now): ${now.toString()}`);
