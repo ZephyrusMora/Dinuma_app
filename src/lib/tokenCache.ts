@@ -1,31 +1,31 @@
-import { TokenCache } from "@clerk/clerk-expo";
+import * as SecureStore from "expo-secure-store";
 
-// A completely robust global memory cache that survives React Native Fast Refresh
-// but perfectly fulfills the user's "sign out when the app is closed" requirement.
-const globalAny: any = globalThis;
-if (!globalAny.__clerk_memory_cache) {
-  globalAny.__clerk_memory_cache = {};
-}
-const memoryCache = globalAny.__clerk_memory_cache;
-
-export const tokenCache: TokenCache = {
+export const tokenCache = {
   async getToken(key: string) {
     try {
-      return memoryCache[key] || null;
-    } catch (err) {
+      const item = await SecureStore.getItemAsync(key);
+      if (item) {
+        console.log(`${key} was used 🔐 \n`);
+      } else {
+        console.log("No values stored under key: " + key);
+      }
+      return item;
+    } catch (error) {
+      console.error("SecureStore get item error: ", error);
+      await SecureStore.deleteItemAsync(key);
       return null;
     }
   },
   async saveToken(key: string, value: string) {
     try {
-      memoryCache[key] = value;
+      return SecureStore.setItemAsync(key, value);
     } catch (err) {
       return;
     }
   },
   async clearToken(key: string) {
     try {
-      delete memoryCache[key];
+      return SecureStore.deleteItemAsync(key);
     } catch (err) {
       return;
     }
