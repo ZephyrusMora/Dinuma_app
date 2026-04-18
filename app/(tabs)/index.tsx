@@ -115,7 +115,9 @@ export default function HomeScreen() {
       },
       SUBA_DAWASAK: {
         // I noticed this file is missing in assets/images, so using a string fallback to prevent crash
-        image: { uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD" },
+        image: {
+          uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD",
+        },
       },
     };
     const info = infoMap[type] || {
@@ -173,10 +175,18 @@ export default function HomeScreen() {
         // Refresh recent tickets
         loadRecentTickets(user.id);
       } catch (error: any) {
-        Alert.alert(
-          "Database Error",
-          "Failed to save ticket: " + error.message,
-        );
+        const errorMessage = error.message.toLowerCase();
+        if (errorMessage.includes("expired_ticket")) {
+          // Alert is already handled by Validator
+          return;
+        } else if (errorMessage.includes("barcode")) {
+          Alert.alert(
+            "Invalid Ticket",
+            "This does not appear to be a valid lottery ticket.",
+          );
+        } else {
+          Alert.alert("Error", "An error occurred: " + error.message);
+        }
       } finally {
         setIsSaving(false);
       }
@@ -284,62 +294,227 @@ export default function HomeScreen() {
         }
       >
         {/* Hero Card - Premium Scan CTA */}
-        <View style={[{
-          backgroundColor: "#1A1A1A",
-          borderRadius: 24,
-          padding: 24,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.5,
-          shadowRadius: 15,
-          elevation: 10,
-          position: "relative",
-          overflow: "hidden",
-          marginTop: 10,
-          borderWidth: 1,
-          borderColor: "rgba(162, 164, 36, 0.15)",
-        }]}>
+        <View
+          style={[
+            {
+              backgroundColor: "#1A1A1A",
+              borderRadius: 24,
+              padding: 24,
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.5,
+              shadowRadius: 15,
+              elevation: 10,
+              position: "relative",
+              overflow: "hidden",
+              marginTop: 10,
+              borderWidth: 1,
+              borderColor: "rgba(162, 164, 36, 0.15)",
+            },
+          ]}
+        >
           {/* Abstract background shapes */}
-          <View style={{ position: "absolute", top: -80, right: -60, width: 250, height: 250, borderRadius: 125, backgroundColor: "rgba(103, 105, 104, 0.15)", zIndex: 0 }} />
-          <View style={{ position: "absolute", bottom: -100, left: -60, width: 200, height: 200, borderRadius: 100, backgroundColor: "rgba(103, 105, 104, 0.21)", zIndex: 0 }} />
+          <View
+            style={{
+              position: "absolute",
+              top: -80,
+              right: -60,
+              width: 250,
+              height: 250,
+              borderRadius: 125,
+              backgroundColor: "rgba(103, 105, 104, 0.15)",
+              zIndex: 0,
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              bottom: -100,
+              left: -60,
+              width: 200,
+              height: 200,
+              borderRadius: 100,
+              backgroundColor: "rgba(103, 105, 104, 0.21)",
+              zIndex: 0,
+            }}
+          />
 
-          <View style={{ zIndex: 1, flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-            <Text style={{ fontSize: 11, color: "#10B981", textTransform: "uppercase", letterSpacing: 1.5, fontWeight: "700" }}>
+          <View
+            style={{
+              zIndex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                color: "#10B981",
+                textTransform: "uppercase",
+                letterSpacing: 1.5,
+                fontWeight: "700",
+              }}
+            >
               {t("home.checkLuck", "Checking Results?")}
             </Text>
           </View>
 
-          <Text style={{ zIndex: 1, fontSize: 28, fontWeight: "800", color: "#FFFFFF", marginBottom: 8 }}>
+          <Text
+            style={{
+              zIndex: 1,
+              fontSize: 28,
+              fontWeight: "800",
+              color: "#FFFFFF",
+              marginBottom: 8,
+            }}
+          >
             {t("home.heroTitle", "Scan & Win Today!")}
           </Text>
-          <Text style={{ zIndex: 1, fontSize: 14, color: "#A3A3A3", marginBottom: 25, lineHeight: 22, paddingRight: 20 }}>
-            {t("home.heroSubtitle", "Easily verify your lottery tickets to discover if you've won the jackpot.")}
+          <Text
+            style={{
+              zIndex: 1,
+              fontSize: 14,
+              color: "#A3A3A3",
+              marginBottom: 25,
+              lineHeight: 22,
+              paddingRight: 20,
+            }}
+          >
+            {t(
+              "home.heroSubtitle",
+              "Easily verify your lottery tickets to discover if you've won the jackpot.",
+            )}
           </Text>
 
-          <View style={{ zIndex: 1, backgroundColor: "#262626", borderRadius: 18, padding: 16, flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.03)" }}>
+          <View
+            style={{
+              zIndex: 1,
+              backgroundColor: "#262626",
+              borderRadius: 18,
+              padding: 16,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.03)",
+            }}
+          >
             <View>
-              <Text style={{ fontSize: 10, color: "#A3A3A3", textTransform: "uppercase", letterSpacing: 1, fontWeight: "600", marginBottom: 8 }}>
+              <Text
+                style={{
+                  fontSize: 10,
+                  color: "#A3A3A3",
+                  textTransform: "uppercase",
+                  letterSpacing: 1,
+                  fontWeight: "600",
+                  marginBottom: 8,
+                }}
+              >
                 {t("home.resultsUpdateIn", "Results Update In")}
               </Text>
-              <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+              <View
+                style={{ flexDirection: "row", gap: 12, alignItems: "center" }}
+              >
                 <View style={{ alignItems: "center", minWidth: 32 }}>
-                  <Text style={{ fontSize: 22, fontWeight: "700", color: "#F5F5F5", fontVariant: ["tabular-nums"] }}>{timeLeft.hours}</Text>
-                  <Text style={{ fontSize: 10, color: "#64748B", marginTop: 2, fontWeight: "600" }}>{t("home.hrs")}</Text>
+                  <Text
+                    style={{
+                      fontSize: 22,
+                      fontWeight: "700",
+                      color: "#F5F5F5",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {timeLeft.hours}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      color: "#64748B",
+                      marginTop: 2,
+                      fontWeight: "600",
+                    }}
+                  >
+                    {t("home.hrs")}
+                  </Text>
                 </View>
-                <Text style={{ fontSize: 22, fontWeight: "700", color: "#334155", marginTop: -14 }}>:</Text>
+                <Text
+                  style={{
+                    fontSize: 22,
+                    fontWeight: "700",
+                    color: "#334155",
+                    marginTop: -14,
+                  }}
+                >
+                  :
+                </Text>
                 <View style={{ alignItems: "center", minWidth: 32 }}>
-                  <Text style={{ fontSize: 22, fontWeight: "700", color: "#F5F5F5", fontVariant: ["tabular-nums"] }}>{timeLeft.minutes}</Text>
-                  <Text style={{ fontSize: 10, color: "#64748B", marginTop: 2, fontWeight: "600" }}>{t("home.min")}</Text>
+                  <Text
+                    style={{
+                      fontSize: 22,
+                      fontWeight: "700",
+                      color: "#F5F5F5",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {timeLeft.minutes}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      color: "#64748B",
+                      marginTop: 2,
+                      fontWeight: "600",
+                    }}
+                  >
+                    {t("home.min")}
+                  </Text>
                 </View>
-                <Text style={{ fontSize: 22, fontWeight: "700", color: "#334155", marginTop: -14 }}>:</Text>
+                <Text
+                  style={{
+                    fontSize: 22,
+                    fontWeight: "700",
+                    color: "#334155",
+                    marginTop: -14,
+                  }}
+                >
+                  :
+                </Text>
                 <View style={{ alignItems: "center", minWidth: 32 }}>
-                  <Text style={{ fontSize: 22, fontWeight: "700", color: "#10B981", fontVariant: ["tabular-nums"] }}>{timeLeft.seconds}</Text>
-                  <Text style={{ fontSize: 10, color: "#64748B", marginTop: 2, fontWeight: "600" }}>{t("home.sec")}</Text>
+                  <Text
+                    style={{
+                      fontSize: 22,
+                      fontWeight: "700",
+                      color: "#10B981",
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {timeLeft.seconds}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      color: "#64748B",
+                      marginTop: 2,
+                      fontWeight: "600",
+                    }}
+                  >
+                    {t("home.sec")}
+                  </Text>
                 </View>
               </View>
             </View>
 
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(16, 185, 129, 0.1)", justifyContent: "center", alignItems: "center" }}>
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: "rgba(16, 185, 129, 0.1)",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
               <Ionicons name="timer-outline" size={24} color="#10B981" />
             </View>
           </View>
@@ -383,9 +558,14 @@ export default function HomeScreen() {
                 <View key={ticket.getId()} style={styles.resultItem}>
                   <View style={styles.lotteryInfo}>
                     <View style={styles.lotteryLogo}>
-                      <Image 
-                        source={info.image} 
-                        style={{ width: "100%", height: "100%", borderRadius: 12, resizeMode: "cover" }} 
+                      <Image
+                        source={info.image}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          borderRadius: 12,
+                          resizeMode: "cover",
+                        }}
                       />
                     </View>
                     <View style={styles.lotteryMeta}>
@@ -458,7 +638,6 @@ export default function HomeScreen() {
               </View>
             </>
           ) : null}
-
 
           {scannedTicket && (
             <View style={styles.scanResultContainer}>

@@ -28,6 +28,7 @@ export class Parser {
     const letter = this.extractLetter(rawData, type);
     const specialComponent = this.extractSpecialComponent(rawData, type);
     const drawNumber = this.extractDrawNumber(rawData);
+    const drawDate = this.extractDrawDate(rawData);
 
     const barcodeMatch = rawData.match(/(?:\s|^)\d{15}(?:\s|$)/);
     const barcode = barcodeMatch
@@ -39,6 +40,7 @@ export class Parser {
       userId,
       type,
       drawNumber,
+      drawDate,
       numbers,
       letter,
       specialComponent,
@@ -164,5 +166,27 @@ export class Parser {
     }
 
     return barcodeMatch[0].trim().substring(4, 8);
+  }
+
+  private extractDrawDate(rawData: string): Date {
+    // Format 1: YYYY/MM/DD (e.g. Mega Power, Govisetha, Dhana Nidhanaya etc.)
+    const slashMatch = rawData.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+    if (slashMatch) {
+      const year = parseInt(slashMatch[1], 10);
+      const month = parseInt(slashMatch[2], 10);
+      const day = parseInt(slashMatch[3], 10);
+      return new Date(year, month - 1, day);
+    }
+
+    // Format 2: DD.MM.YYYY (e.g. Mahajana Sampatha)
+    const dotMatch = rawData.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+    if (dotMatch) {
+      const day = parseInt(dotMatch[1], 10);
+      const month = parseInt(dotMatch[2], 10);
+      const year = parseInt(dotMatch[3], 10);
+      return new Date(year, month - 1, day);
+    }
+
+    throw new Error("Failed to extract draw date from QR data.");
   }
 }

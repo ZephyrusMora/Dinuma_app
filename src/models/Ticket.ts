@@ -6,6 +6,7 @@ export class Ticket {
   private userId: string;
   private lotteryType: LotteryType;
   private drawNumber: string;
+  private drawDate: Date;
   private scannedNumbers: string[];
   private scannedLetter: string | null;
   private scannedSpecialComponent: string | null;
@@ -19,6 +20,7 @@ export class Ticket {
     userId: string,
     lotteryType: LotteryType,
     drawNumber: string,
+    drawDate: Date,
     scannedNumbers: string[],
     scannedLetter: string | null,
     scannedSpecialComponent: string | null,
@@ -31,6 +33,7 @@ export class Ticket {
     this.userId = userId;
     this.lotteryType = lotteryType;
     this.drawNumber = drawNumber;
+    this.drawDate = drawDate;
     this.scannedNumbers = scannedNumbers;
     this.scannedLetter = scannedLetter;
     this.scannedSpecialComponent = scannedSpecialComponent;
@@ -50,6 +53,10 @@ export class Ticket {
 
   public getDrawNumber(): string {
     return this.drawNumber;
+  }
+
+  public getDrawDate(): Date {
+    return this.drawDate;
   }
 
   public getScannedNumbers(): string[] {
@@ -91,6 +98,7 @@ export class Ticket {
       userId: this.userId,
       lotteryType: this.lotteryType,
       drawNumber: this.drawNumber,
+      drawDate: this.drawDate.toISOString(),
       scannedNumbers: this.scannedNumbers,
       scannedLetter: this.scannedLetter,
       scannedSpecialComponent: this.scannedSpecialComponent,
@@ -107,6 +115,7 @@ export class Ticket {
       data.userId,
       data.lotteryType as LotteryType,
       data.drawNumber.toString(),
+      new Date(data.drawDate),
       data.scannedNumbers,
       data.scannedLetter ?? null,
       data.scannedSpecialComponent ?? null,
