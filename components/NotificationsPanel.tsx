@@ -1,44 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
+import * as Notifications from 'expo-notifications';
 const { width, height } = Dimensions.get('window');
-
-// Mock data
-const NOTIFICATIONS = [
-    {
-        id: '1',
-        title: 'Results Are Out!',
-        message: 'Check your Mega Draw ticket. You might be the lucky winner today.',
-        time: '2 mins ago',
-        type: 'alert',
-        read: false,
-    },
-    {
-        id: '2',
-        title: 'Ticket Expiring Soon',
-        message: 'Your Mahajana Sampatha ticket will expire in 2 hours. Claim it now.',
-        time: '1 hour ago',
-        type: 'warning',
-        read: false,
-    },
-    {
-        id: '3',
-        title: 'New Jackpot Added',
-        message: 'A fresh jackpot of රු.50,000,000 is now available for the weekend draw!',
-        time: 'Yesterday',
-        type: 'promo',
-        read: true,
-    },
-    {
-        id: '4',
-        title: 'Congratulations!',
-        message: 'You won රු.100 on your last scratch ticket. Funds added to your wallet.',
-        time: 'Yesterday',
-        type: 'success',
-        read: true,
-    }
-];
 
 interface NotificationsPanelProps {
     isVisible: boolean;
@@ -46,7 +10,61 @@ interface NotificationsPanelProps {
     slideAnim: Animated.Value;
 }
 
+interface NotificationItem {
+    id: string;
+    title: string;
+    message: string;
+    time: string;
+    type: string;
+    read: boolean;
+}
+
 export default function NotificationsPanel({ isVisible, onClose, slideAnim }: NotificationsPanelProps) {
+    const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+
+    useEffect(() => {
+        const formatNotification = (n: Notifications.Notification): NotificationItem => {
+            const data = n.request.content.data || {};
+            let type = 'alert';
+            if (n.request.content.title?.toLowerCase().includes('win')) type = 'success';
+            if (data.type) type = String(data.type);
+
+            return {
+                id: n.request.identifier,
+                title: n.request.content.title || 'Notification',
+                message: n.request.content.body || '',
+                time: new Date(n.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                type: type,
+                read: false,
+            };
+        };
+
+        const fetchExisting = async () => {
+            const presented = await Notifications.getPresentedNotificationsAsync();
+            setNotifications(presented.map(formatNotification));
+        };
+        
+        fetchExisting();
+
+        const sub = Notifications.addNotificationReceivedListener(notification => {
+            setNotifications(prev => [formatNotification(notification), ...prev]);
+        });
+
+        const responseSub = Notifications.addNotificationResponseReceivedListener(response => {
+            const id = response.notification.request.identifier;
+            setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+        });
+
+        return () => {
+            sub.remove();
+            responseSub.remove();
+        };
+    }, []);
+
+    const markAllRead = async () => {
+        await Notifications.dismissAllNotificationsAsync();
+        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    };
 
     if (!isVisible) return null;
 
@@ -94,29 +112,41 @@ export default function NotificationsPanel({ isVisible, onClose, slideAnim }: No
                     </View>
 
                     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollArea}>
-                        {NOTIFICATIONS.map((item) => (
-                            <TouchableOpacity
-                                key={item.id}
-                                style={[styles.notificationCard, !item.read && styles.unreadCard]}
-                                activeOpacity={0.7}
-                            >
-                                <View style={styles.iconContainer}>
-                                    {getIconForType(item.type)}
-                                </View>
-                                <View style={styles.textContainer}>
-                                    <View style={styles.titleRow}>
-                                        <Text style={[styles.title, !item.read && styles.unreadText]}>{item.title}</Text>
-                                        <Text style={styles.time}>{item.time}</Text>
+                        {notifications.length === 0 ? (
+                            <View style={{ alignItems: 'center', marginTop: 40 }}>
+                                <Ionicons name="notifications-off-outline" size={48} color="#334155" />
+                                <Text style={{ color: '#64748B', marginTop: 12 }}>No new notifications.</Text>
+                            </View>
+                        ) : (
+                            notifications.map((item) => (
+                                <TouchableOpacity
+                                    key={item.id}
+                                    style={[styles.notificationCard, !item.read && styles.unreadCard]}
+                                    activeOpacity={0.7}
+                                    onPress={() => {
+                                        setNotifications(prev => prev.map(n => n.id === item.id ? { ...n, read: true } : n));
+                                    }}
+                                >
+                                    <View style={styles.iconContainer}>
+                                        {getIconForType(item.type)}
                                     </View>
-                                    <Text style={styles.message} numberOfLines={2}>{item.message}</Text>
-                                </View>
-                                {!item.read && <View style={styles.unreadDot} />}
-                            </TouchableOpacity>
-                        ))}
+                                    <View style={styles.textContainer}>
+                                        <View style={styles.titleRow}>
+                                            <Text style={[styles.title, !item.read && styles.unreadText]}>{item.title}</Text>
+                                            <Text style={styles.time}>{item.time}</Text>
+                                        </View>
+                                        <Text style={styles.message} numberOfLines={2}>{item.message}</Text>
+                                    </View>
+                                    {!item.read && <View style={styles.unreadDot} />}
+                                </TouchableOpacity>
+                            ))
+                        )}
 
-                        <TouchableOpacity style={styles.markAllRead}>
-                            <Text style={styles.markAllReadText}>Mark all as read</Text>
-                        </TouchableOpacity>
+                        {notifications.length > 0 && (
+                            <TouchableOpacity style={styles.markAllRead} onPress={markAllRead}>
+                                <Text style={styles.markAllReadText}>Mark all as read / Dismiss</Text>
+                            </TouchableOpacity>
+                        )}
                     </ScrollView>
                 </SafeAreaView>
             </Animated.View>
