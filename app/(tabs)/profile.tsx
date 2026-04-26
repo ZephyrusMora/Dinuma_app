@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Image, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
+import { LotteryManager } from '@/src/singletons/LotteryManager';
 
 export default function ProfileScreen() {
     const { t, i18n } = useTranslation();
@@ -12,6 +13,29 @@ export default function ProfileScreen() {
     const { signOut } = useAuth();
     const { user } = useUser();
     const router = useRouter();
+
+    const [stats, setStats] = useState({ tickets: 0, wins: 0, luckRate: 0 });
+
+    useEffect(() => {
+        if (user?.id) {
+            const fetchStats = async () => {
+                try {
+                    const manager = LotteryManager.getInstance();
+                    const tickets = await manager.getUserTickets(user.id);
+                    const totalTickets = tickets.length;
+                    const totalWins = tickets.filter(t => t.getStatus() === "WIN").length;
+                    let luckRate = 0;
+                    if (totalTickets > 0) {
+                        luckRate = Math.round((totalWins / totalTickets) * 100);
+                    }
+                    setStats({ tickets: totalTickets, wins: totalWins, luckRate });
+                } catch (e) {
+                    console.error("Failed to fetch stats:", e);
+                }
+            };
+            fetchStats();
+        }
+    }, [user?.id]);
 
     const handleSignOut = async () => {
         try {
@@ -43,16 +67,16 @@ export default function ProfileScreen() {
             {/* Stats Grid */}
             <View style={styles.statsGrid}>
                 <View style={styles.statBox}>
-                    <Text style={[styles.statVal, { color: '#10B981' }]}>124</Text>
-                    <Text style={styles.statLabel}>Tickets</Text>
+                    <Text style={[styles.statVal, { color: '#10B981' }]}>{stats.tickets}</Text>
+                    <Text style={styles.statLabel}>{t('profile.statTickets', 'Tickets')}</Text>
                 </View>
                 <View style={styles.statBox}>
-                    <Text style={[styles.statVal, { color: '#F59E0B' }]}>12</Text>
-                    <Text style={styles.statLabel}>Wins</Text>
+                    <Text style={[styles.statVal, { color: '#F59E0B' }]}>{stats.wins}</Text>
+                    <Text style={styles.statLabel}>{t('profile.statWins', 'Wins')}</Text>
                 </View>
                 <View style={styles.statBox}>
-                    <Text style={[styles.statVal, { color: '#F5F5F5' }]}>10%</Text>
-                    <Text style={styles.statLabel}>Luck Rate</Text>
+                    <Text style={[styles.statVal, { color: '#F5F5F5' }]}>{stats.luckRate}%</Text>
+                    <Text style={styles.statLabel}>{t('profile.statLuckRate', 'Luck Rate')}</Text>
                 </View>
             </View>
 
