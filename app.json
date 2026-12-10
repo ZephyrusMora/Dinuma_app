@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Dinuma",
-    "slug": "Dinuma_proj",
+    "slug": "dinuma",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -22,7 +22,11 @@
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.nethulnanayakkara.Dinuma_proj",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "static",
@@ -67,8 +71,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "6388372f-6801-40ce-837f-e6a144888c92"
+        "projectId": "31ea4955-57c3-4a1c-8830-36a5e3606f74"
       }
-    }
+    },
+    "owner": "nethulnanayakkara"
   }
 }
