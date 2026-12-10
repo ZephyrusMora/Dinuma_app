@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 
 const BACKEND_URL =
+  process.env.EXPO_PUBLIC_BACKEND_URL ||
   "https://lottery-results-scraper-6c6133da80ae.herokuapp.com";
 
 Notifications.setNotificationHandler({

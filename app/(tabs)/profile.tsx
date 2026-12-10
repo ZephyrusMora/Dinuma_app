@@ -1,20 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Image, Switch } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Image, Switch, Alert, ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { LotteryManager } from '@/src/singletons/LotteryManager';
+import { SupabaseDatabaseService } from '@/src/services/SupabaseDatabaseService';
+import { registerForPushNotifications } from '@/src/services/NotificationService';
+
+const NOTIFICATIONS_PREF_KEY = '@dinuma_notifications_enabled';
 
 export default function ProfileScreen() {
     const { t, i18n } = useTranslation();
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+    const [isDeleting, setIsDeleting] = useState(false);
     const { signOut } = useAuth();
     const { user } = useUser();
     const router = useRouter();
 
     const [stats, setStats] = useState({ tickets: 0, wins: 0, luckRate: 0 });
+
+    useEffect(() => {
+        AsyncStorage.getItem(NOTIFICATIONS_PREF_KEY).then((val) => {
+            if (val !== null) {
+                setNotificationsEnabled(val === 'true');
+            }
+        }).catch(() => {});
+    }, []);
 
     useEffect(() => {
         if (user?.id) {
@@ -37,12 +51,55 @@ export default function ProfileScreen() {
         }
     }, [user?.id]);
 
+    const handleToggleNotifications = async (nextValue: boolean) => {
+        setNotificationsEnabled(nextValue);
+        try {
+            await AsyncStorage.setItem(NOTIFICATIONS_PREF_KEY, String(nextValue));
+            if (nextValue) {
+                await registerForPushNotifications(user?.id ?? null, null);
+            }
+        } catch (error) {
+            console.error("Failed to update notification preference:", error);
+        }
+    };
+
     const handleSignOut = async () => {
         try {
             await signOut();
         } catch (error) {
             console.error("Error signing out:", error);
         }
+    };
+
+    const handleDeleteAccount = () => {
+        if (!user || isDeleting) return;
+        Alert.alert(
+            t('profile.deleteAccountConfirmTitle', 'Delete Account'),
+            t('profile.deleteAccountConfirmMessage', 'This will permanently delete your account and all scanned ticket history. This action cannot be undone.'),
+            [
+                { text: t('profile.cancel', 'Cancel'), style: 'cancel' },
+                {
+                    text: t('profile.delete', 'Delete'),
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            setIsDeleting(true);
+                            await SupabaseDatabaseService.getInstance().deleteUserData(user.id);
+                            await user.delete();
+                            await signOut();
+                        } catch (error) {
+                            console.error("Error deleting account:", error);
+                            Alert.alert(
+                                t('common.error', 'Error'),
+                                t('profile.deleteAccountError', 'Failed to delete account. Please sign out, sign back in, and try again.')
+                            );
+                        } finally {
+                            setIsDeleting(false);
+                        }
+                    },
+                },
+            ]
+        );
     };
 
     return (
@@ -52,13 +109,10 @@ export default function ProfileScreen() {
                 <View style={styles.avatarContainer}>
                     <View style={styles.avatarLg}>
                         <Image
-                            source={{ uri: user?.imageUrl || 'https://cdn-icons-png.freepik.com/512/180/180658.png' }}
+                            source={user?.imageUrl ? { uri: user.imageUrl } : require('../../assets/images/profilephoto.png')}
                             style={styles.avatarImg}
                         />
                     </View>
-                    <TouchableOpacity style={styles.editBadge} activeOpacity={0.8}>
-                        <Ionicons name="pencil" size={14} color="#FFFFFF" />
-                    </TouchableOpacity>
                 </View>
                 <Text style={styles.userName}>{user?.fullName || 'User Name'}</Text>
                 <Text style={styles.userEmail}>{user?.primaryEmailAddress?.emailAddress || 'user@example.com'}</Text>
@@ -97,7 +151,7 @@ export default function ProfileScreen() {
                                 trackColor={{ false: '#404040', true: '#10B981' }}
                                 thumbColor={'#FFFFFF'}
                                 ios_backgroundColor="#404040"
-                                onValueChange={() => setNotificationsEnabled(!notificationsEnabled)}
+                                onValueChange={handleToggleNotifications}
                                 value={notificationsEnabled}
                                 style={{ transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
                             />
@@ -151,6 +205,22 @@ export default function ProfileScreen() {
                 <TouchableOpacity style={styles.logoutBtn} activeOpacity={0.8} onPress={handleSignOut}>
                     <Ionicons name="log-out-outline" size={20} color="#EF4444" style={{ fontWeight: 'bold' }} />
                     <Text style={styles.logoutBtnText}>{t('profile.logOut')}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={[styles.deleteBtn, isDeleting && { opacity: 0.6 }]}
+                    activeOpacity={0.8}
+                    onPress={handleDeleteAccount}
+                    disabled={isDeleting}
+                >
+                    {isDeleting ? (
+                        <ActivityIndicator size="small" color="#EF4444" />
+                    ) : (
+                        <>
+                            <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                            <Text style={styles.deleteBtnText}>{t('profile.deleteAccount', 'Delete Account')}</Text>
+                        </>
+                    )}
                 </TouchableOpacity>
 
             </ScrollView>
@@ -302,9 +372,27 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        marginBottom: 30,
+        marginBottom: 12,
     },
     logoutBtnText: {
+        color: '#EF4444',
+        fontWeight: '600',
+        fontSize: 14,
+    },
+    deleteBtn: {
+        width: '100%',
+        padding: 14,
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: 'rgba(239, 68, 68, 0.25)',
+        borderRadius: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        marginBottom: 30,
+    },
+    deleteBtnText: {
         color: '#EF4444',
         fontWeight: '600',
         fontSize: 14,

@@ -112,8 +112,7 @@ export default function HistoryScreen() {
         image: require("../../assets/images/mega-power-logo.png"),
       },
       SUBA_DAWASAK: {
-        // I noticed this file is missing in assets/images, so using a string fallback to prevent crash
-        image: { uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD" },
+        image: require("../../assets/images/nlb-jaya-logo.png"),
       },
     };
     const info = infoMap[type] || {

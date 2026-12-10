@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Dinuma_proj",
+    "name": "Dinuma",
     "slug": "Dinuma_proj",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -52,7 +52,13 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Dinuma to access your camera to scan lottery QR codes."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

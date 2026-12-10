@@ -127,7 +127,7 @@ export default function ResultsScreen() {
     } else if (nameUpper.includes("MEGA") || nameUpper.includes("මෙගා")) {
       return { image: require("../../assets/images/mega-power-logo.png") };
     } else if (nameUpper.includes("SUBA") || nameUpper.includes("සුබ")) {
-      return { image: { uri: "https://via.placeholder.com/40x40/F43F5E/000000?text=SD" } };
+      return { image: require("../../assets/images/nlb-jaya-logo.png") };
     } else {
       return { image: require("../../assets/images/nlb-jaya-logo.png") };
     }

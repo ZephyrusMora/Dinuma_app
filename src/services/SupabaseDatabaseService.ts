@@ -93,6 +93,28 @@ export class SupabaseDatabaseService implements IDatabaseService {
     }
   }
 
+  public async deleteUserData(userId: string): Promise<void> {
+    const { error: ticketsError } = await supabase
+      .from("tickets")
+      .delete()
+      .eq("user_id", userId);
+
+    if (ticketsError) {
+      console.error("Error deleting user tickets:", ticketsError);
+      throw new Error(`Failed to delete user tickets: ${ticketsError.message}`);
+    }
+
+    const { error: userError } = await supabase
+      .from("users")
+      .delete()
+      .eq("id", userId);
+
+    if (userError) {
+      console.error("Error deleting user record:", userError);
+      throw new Error(`Failed to delete user record: ${userError.message}`);
+    }
+  }
+
   private mapLotteryTypeToDbString(enumValue: string): string {
     switch (enumValue) {
       case "MAHAJANA_SAMPATHA":
