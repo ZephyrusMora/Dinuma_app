@@ -62,7 +62,11 @@
         {
           "cameraPermission": "Allow Dinuma to access your camera to scan lottery QR codes."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-localization",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

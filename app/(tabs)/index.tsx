@@ -623,7 +623,7 @@ export default function HomeScreen() {
               </Text>
               <View style={styles.scanFrame}>
                 <CameraView
-                  style={StyleSheet.absoluteFillObject}
+                  style={StyleSheet.absoluteFill}
                   barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
                   onBarcodeScanned={(result) => {
                     if (result.raw) {

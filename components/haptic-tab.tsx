@@ -1,8 +1,8 @@
-import { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { PlatformPressable } from '@react-navigation/elements';
 import * as Haptics from 'expo-haptics';
 
-export function HapticTab(props: BottomTabBarButtonProps) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function HapticTab(props: any) {
   return (
     <PlatformPressable
       {...props}

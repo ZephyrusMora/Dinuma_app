@@ -107,7 +107,7 @@ export default function NotificationsPanel({ isVisible, onClose, slideAnim, noti
 
 const styles = StyleSheet.create({
     backdrop: {
-        ...StyleSheet.absoluteFillObject,
+        ...StyleSheet.absoluteFill,
         backgroundColor: 'rgba(0, 0, 0, 0.6)',
         zIndex: 900,
     },

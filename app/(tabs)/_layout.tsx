@@ -21,7 +21,7 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons size={24} name={focused ? "home" : "home-outline"} color={color} style={focused && styles.iconActiveShadow} />
+            <Ionicons size={24} name={focused ? "home" : "home-outline"} color={color as string} style={focused && styles.iconActiveShadow} />
           ),
         }}
       />
@@ -30,7 +30,7 @@ export default function TabLayout() {
         options={{
           title: 'Results',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons size={24} name={focused ? "ticket" : "ticket-outline"} color={color} style={focused && styles.iconActiveShadow} />
+            <Ionicons size={24} name={focused ? "ticket" : "ticket-outline"} color={color as string} style={focused && styles.iconActiveShadow} />
           ),
         }}
       />
@@ -39,7 +39,7 @@ export default function TabLayout() {
         options={{
           title: 'History',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons size={24} name={focused ? "time" : "time-outline"} color={color} style={focused && styles.iconActiveShadow} />
+            <Ionicons size={24} name={focused ? "time" : "time-outline"} color={color as string} style={focused && styles.iconActiveShadow} />
           ),
         }}
       />
@@ -48,7 +48,7 @@ export default function TabLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons size={24} name={focused ? "person" : "person-outline"} color={color} style={focused && styles.iconActiveShadow} />
+            <Ionicons size={24} name={focused ? "person" : "person-outline"} color={color as string} style={focused && styles.iconActiveShadow} />
           ),
         }}
       />
