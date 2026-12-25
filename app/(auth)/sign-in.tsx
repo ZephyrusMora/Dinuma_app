@@ -1,5 +1,4 @@
-import { useSignIn, useOAuth } from "@clerk/clerk-expo";
-import * as WebBrowser from "expo-web-browser";
+import { useSignIn, useSSO } from "@clerk/clerk-expo";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
@@ -20,11 +19,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // Exported so sign-up.tsx can call it too (no-op on devices without a default browser)
 export const useWarmUpBrowser = () => {};
 
-WebBrowser.maybeCompleteAuthSession();
-
 export default function SignInScreen() {
   const { signIn, setActive, isLoaded } = useSignIn();
-  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const { startSSOFlow } = useSSO();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -39,16 +36,24 @@ export default function SignInScreen() {
   const onSelectAuth = useCallback(async () => {
     try {
       const redirectUrl = Linking.createURL('/oauth-native-callback');
-      const { createdSessionId, setActive: setActiveOAuth } = await startOAuthFlow({ redirectUrl });
-      if (createdSessionId && setActiveOAuth) {
-        // Just activate the session. The _layout.tsx guard will handle navigation.
-        await setActiveOAuth({ session: createdSessionId });
+      const { createdSessionId, setActive: setActiveSSO, signUp } = await startSSOFlow({
+        strategy: 'oauth_google',
+        redirectUrl,
+      });
+      if (createdSessionId && setActiveSSO) {
+        await setActiveSSO({ session: createdSessionId });
+        router.replace('/(tabs)');
+      } else if (signUp?.status === 'missing_requirements') {
+        Alert.alert(
+          'Additional Info Required',
+          'Please complete your account details in Clerk settings (missing requirements).',
+        );
       }
     } catch (err: any) {
       console.error("OAuth error", err);
-      Alert.alert("Google Sign-In Failed", err.message ?? "Please try again.");
+      Alert.alert("Google Sign-In Failed", err.errors?.[0]?.message ?? err.message ?? "Please try again.");
     }
-  }, []);
+  }, [startSSOFlow, router]);
 
   const onSignIn = async (e?: any) => {
     if (e && e.preventDefault) {

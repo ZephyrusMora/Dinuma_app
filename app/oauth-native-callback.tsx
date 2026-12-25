@@ -1,20 +1,27 @@
-import * as WebBrowser from 'expo-web-browser';
+import { useAuth } from '@clerk/clerk-expo';
+import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 
 /**
- * This screen catches the OAuth callback after Google Sign-In.
- *
- * Clerk redirects back to the app using the redirectUrl we pass
- * to startOAuthFlow() — which we set to Linking.createURL('/oauth-native-callback').
- *
- * Calling maybeCompleteAuthSession() here resolves the startOAuthFlow() Promise
- * in sign-in.tsx / sign-up.tsx, allowing us to call setActive() and log in.
+ * Fallback route for the OAuth redirect URL (dinumaproj:///oauth-native-callback).
+ * ClerkProvider handles WebBrowser.maybeCompleteAuthSession() internally.
  */
 export default function OAuthNativeCallback() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const router = useRouter();
+
   useEffect(() => {
-    WebBrowser.maybeCompleteAuthSession();
-  }, []);
+    if (!isLoaded) return;
+    if (isSignedIn) {
+      router.replace('/(tabs)');
+      return;
+    }
+    const timer = setTimeout(() => {
+      router.replace('/(auth)/sign-in');
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isLoaded, isSignedIn, router]);
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0F172A' }}>

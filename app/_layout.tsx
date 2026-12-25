@@ -36,10 +36,12 @@ function RootLayoutNav() {
     if (!isLoaded) return;
 
     const inAuthGroup = segments[0] === "(auth)";
+    const inOAuthCallback =
+      segments[0] === "oauth-native-callback" || segments[0] === "--";
 
-    if (isSignedIn && inAuthGroup) {
+    if (isSignedIn && (inAuthGroup || inOAuthCallback)) {
       router.replace("/(tabs)");
-    } else if (!isSignedIn && !inAuthGroup) {
+    } else if (!isSignedIn && !inAuthGroup && !inOAuthCallback) {
       router.replace("/(auth)/sign-in");
     }
   }, [isSignedIn, isLoaded, segments]);

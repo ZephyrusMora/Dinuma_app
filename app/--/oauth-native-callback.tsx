@@ -1,22 +1,23 @@
-import * as WebBrowser from 'expo-web-browser';
+import { useAuth } from '@clerk/clerk-expo';
+import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 
-/**
- * This screen is the OAuth callback landing page.
- * 
- * After the user authenticates with Google, Clerk redirects back to:
- *   exp://<host>/--/oauth-native-callback?created_session_id=...
- * 
- * Calling `maybeCompleteAuthSession()` here completes the OAuth handshake,
- * which resolves the `startOAuthFlow()` promise in sign-in.tsx / sign-up.tsx.
- * The _layout.tsx guard then detects `isSignedIn` flipping to true and
- * navigates the user to the dashboard.
- */
 export default function OAuthNativeCallback() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const router = useRouter();
+
   useEffect(() => {
-    WebBrowser.maybeCompleteAuthSession();
-  }, []);
+    if (!isLoaded) return;
+    if (isSignedIn) {
+      router.replace('/(tabs)');
+      return;
+    }
+    const timer = setTimeout(() => {
+      router.replace('/(auth)/sign-in');
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isLoaded, isSignedIn, router]);
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0F172A' }}>

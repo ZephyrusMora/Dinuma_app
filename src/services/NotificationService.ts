@@ -21,48 +21,56 @@ export const registerForPushNotifications = async (
   userId: string | null = null,
   lotteryName: string | null = null,
 ) => {
-  if (!Device.isDevice) {
-    console.warn("Push notifications require a physical device");
+  try {
+    if (!Device.isDevice) {
+      console.warn("Push notifications require a physical device");
+      return null;
+    }
+
+    if (Platform.OS === "android") {
+      try {
+        await Notifications.setNotificationChannelAsync("default", {
+          name: "Default Notifications",
+          importance: Notifications.AndroidImportance.MAX,
+          vibrationPattern: [0, 250, 250, 250],
+          lightColor: "#FF231F7C",
+        });
+
+        await Notifications.setNotificationChannelAsync("wins", {
+          name: "Jackpot & Wins",
+          importance: Notifications.AndroidImportance.MAX,
+          vibrationPattern: [0, 500, 250, 500, 250, 500],
+          lightColor: "#FFD700",
+        });
+      } catch (channelError) {
+        console.warn("Failed to configure Android notification channels:", channelError);
+      }
+    }
+
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+
+    if (finalStatus !== "granted") {
+      console.warn("Notification permission denied");
+      return null;
+    }
+
+    const tokenData = await Notifications.getDevicePushTokenAsync();
+    const fcmToken = tokenData.data;
+    console.log("FCM Token obtained:", fcmToken);
+
+    await registerTokenToBackend(fcmToken, userId, lotteryName);
+
+    return fcmToken;
+  } catch (error) {
+    console.warn("Push notification registration skipped:", error);
     return null;
   }
-
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "Default Notifications",
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#FF231F7C",
-    });
-
-    await Notifications.setNotificationChannelAsync("wins", {
-      name: "Jackpot & Wins",
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 500, 250, 500, 250, 500],
-      lightColor: "#FFD700", // Gold
-      sound: "default",
-    });
-  }
-
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== "granted") {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  if (finalStatus !== "granted") {
-    console.warn("Notification permission denied");
-    return null;
-  }
-
-  const tokenData = await Notifications.getDevicePushTokenAsync();
-  const fcmToken = tokenData.data;
-  console.log("FCM Token obtained:", fcmToken);
-
-  await registerTokenToBackend(fcmToken, userId, lotteryName);
-
-  return fcmToken;
 };
 
 export const registerTokenToBackend = async (

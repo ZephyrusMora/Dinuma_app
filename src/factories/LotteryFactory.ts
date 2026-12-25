@@ -1,6 +1,7 @@
-import { LotteryType } from "../enums/LotteryType";
+import { DLB_LOTTERY_TYPES, LotteryType } from "../enums/LotteryType";
 import { LotteryBase } from "../models/LotteryBase";
 import { DanaNidhanaya } from "../models/lotteries/DanaNidanaya";
+import { DlbLottery } from "../models/lotteries/DlbLottery";
 import { Govisetha } from "../models/lotteries/Govisetha";
 import { MahajanaSampatha } from "../models/lotteries/MahaJanaSampatha";
 import { MegaPower } from "../models/lotteries/Megapower";
@@ -12,6 +13,10 @@ export class LotteryFactory {
     drawNumber: string,
     drawDate: Date,
   ): LotteryBase {
+    if (DLB_LOTTERY_TYPES.has(type)) {
+      return new DlbLottery(type, drawNumber, drawDate);
+    }
+
     switch (type) {
       case LotteryType.GOVISETHA:
         return new Govisetha(type, drawNumber, drawDate);

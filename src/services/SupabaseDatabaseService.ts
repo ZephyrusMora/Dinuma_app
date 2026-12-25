@@ -1,3 +1,4 @@
+import { DLB_LOTTERY_TYPES, LotteryType } from "../enums/LotteryType";
 import { IDatabaseService } from "../interfaces/IDatabaseService";
 import { supabase } from "../lib/supabase";
 import { Ticket } from "../models/Ticket";
@@ -79,15 +80,47 @@ export class SupabaseDatabaseService implements IDatabaseService {
 
   public async saveUser(user: User): Promise<void> {
     const userMap = user.toMap() as any;
-    const { error } = await supabase.from("users").upsert({
-      id: userMap.id,
-      name: userMap.name,
-      email: userMap.email,
-      fcm_token: userMap.fcmToken,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await supabase.from("users").upsert(
+      {
+        id: userMap.id,
+        name: userMap.name,
+        email: userMap.email,
+        fcm_token: userMap.fcmToken,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" },
+    );
 
     if (error) {
+      // Handle case where the same email exists under a previous Clerk instance ID
+      if (error.code === "23505" && userMap.email) {
+        const { error: migrateError } = await supabase
+          .from("users")
+          .update({
+            id: userMap.id,
+            name: userMap.name,
+            fcm_token: userMap.fcmToken,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("email", userMap.email);
+
+        if (!migrateError) {
+          return;
+        }
+
+        const { error: updateError } = await supabase
+          .from("users")
+          .update({
+            name: userMap.name,
+            fcm_token: userMap.fcmToken,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("email", userMap.email);
+
+        if (!updateError) {
+          return;
+        }
+      }
       console.error("Error saving user:", error);
       throw new Error(`Failed to save user: ${error.message}`);
     }
@@ -134,10 +167,44 @@ export class SupabaseDatabaseService implements IDatabaseService {
     }
   }
 
+  private static readonly DLB_ID_MAP: Record<string, number> = {
+    [LotteryType.SHANIDA]: 1,
+    [LotteryType.LAGNA_WASANA]: 2,
+    [LotteryType.SUPER_BALL]: 3,
+    [LotteryType.ADA_KOTIPATHI]: 11,
+    [LotteryType.KAPRUKA]: 12,
+    [LotteryType.SASIRI]: 13,
+    [LotteryType.SUPIRI_DHANA_SAMPATHA]: 17,
+    [LotteryType.JAYA_SAMPATHA]: 18,
+    [LotteryType.WAASI]: 19,
+  };
+
   public async getJayaDrawData(
     lotteryType: string,
     drawNumber: string,
   ): Promise<any | null> {
+    if (DLB_LOTTERY_TYPES.has(lotteryType as LotteryType)) {
+      const dlbId = SupabaseDatabaseService.DLB_ID_MAP[lotteryType];
+      const normalizedDrawNo = String(parseInt(drawNumber, 10));
+
+      const { data, error } = await supabase
+        .from("dlb_draws")
+        .select("*")
+        .eq("lottery_id", dlbId)
+        .eq("draw_no", normalizedDrawNo)
+        .single();
+
+      if (error) {
+        if (error.code === "PGRST116") {
+          return null;
+        }
+        console.error("Error fetching DLB draw data:", error);
+        throw new Error(`Failed to fetch DLB draw data: ${error.message}`);
+      }
+
+      return data;
+    }
+
     const dbLotteryType = this.mapLotteryTypeToDbString(lotteryType);
 
     const { data, error } = await supabase

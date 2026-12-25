@@ -1,4 +1,5 @@
 import { Alert } from "react-native";
+import { DLB_LOTTERY_TYPES } from "../enums/LotteryType";
 import { TicketStatus } from "../enums/TicketStatus";
 import { LotteryFactory } from "../factories/LotteryFactory";
 import { Ticket } from "../models/Ticket";
@@ -21,10 +22,13 @@ export class Validator {
   }
 
   public async validate(ticket: Ticket): Promise<void> {
-    // Scenario 1: Invalid QR
+    // Scenario 1: Invalid QR (NLB tickets require 15-digit barcode; DLB tickets have www.dlb.lk)
     const rawData = ticket.getRawQRData();
+    const isDlb =
+      DLB_LOTTERY_TYPES.has(ticket.getLotteryType()) ||
+      rawData.toLowerCase().includes("www.dlb.lk");
     const barcodeMatch = rawData.match(/\d{15}/);
-    if (!barcodeMatch) {
+    if (!isDlb && !barcodeMatch) {
       console.log("Validator: Scenario 1 - Invalid QR. No 15 digit barcode.");
       throw new Error(
         "Invalid lottery ticket: Does not contain a valid 15-digit barcode.",
@@ -106,7 +110,11 @@ export class Validator {
     const winningNumbers: number[] = drawData.numbers || [];
     const winningLetter: string | null = drawData.letter || null;
     const winningSpecialComponent: string | null =
-      drawData.winning_special_component || null;
+      drawData.winning_special_component ||
+      drawData.special_symbol ||
+      (drawData.special_number !== null && drawData.special_number !== undefined
+        ? String(drawData.special_number)
+        : null);
 
     const { matchedCount, isLetterMatched, isSpecialMatched } =
       this.calculateMatches(
@@ -164,16 +172,58 @@ export class Validator {
       }
     }
 
+    const normScannedLetter = scannedLetter?.trim().toUpperCase() || null;
+    const normWinningLetter = winningLetter?.trim().toUpperCase() || null;
+
     const isLetterMatched =
       rule.hasLetter &&
-      scannedLetter !== null &&
-      scannedLetter === winningLetter;
+      normScannedLetter !== null &&
+      normWinningLetter !== null &&
+      normScannedLetter === normWinningLetter;
     const isSpecialMatched =
       rule.hasSpecialComponent &&
-      scannedSpecialComponent !== null &&
-      scannedSpecialComponent === winningSpecialComponent;
+      this.specialComponentsMatch(scannedSpecialComponent, winningSpecialComponent);
 
     return { matchedCount, isLetterMatched, isSpecialMatched };
+  }
+
+  private specialComponentsMatch(
+    scanned: string | null,
+    winning: string | null,
+  ): boolean {
+    if (!scanned || !winning) return false;
+    const s = scanned.trim().toUpperCase();
+    const w = winning.trim().toUpperCase();
+    if (s === w) return true;
+
+    // Numeric special component comparison (e.g. "01" vs "1")
+    if (/^\d+$/.test(s) && /^\d+$/.test(w)) {
+      return parseInt(s, 10) === parseInt(w, 10);
+    }
+
+    // Lagna Wasana Zodiac aliases (English QR vs Sinhala/mixed DB values)
+    const ZODIAC_GROUPS: string[][] = [
+      ["ARIES", "MESHA"],
+      ["TAURUS", "VRISHABHA", "WRUSHABHA"],
+      ["GEMINI", "MITHUNA"],
+      ["CANCER", "KATAKA"],
+      ["LEO", "SINHA"],
+      ["VIRGO", "KANYA"],
+      ["LIBRA", "THULA"],
+      ["SCORPIO", "VRISHCHIKA", "VUSHCHIKA", "WRISHCHIKA"],
+      ["SAGITTARIUS", "DHANU"],
+      ["CAPRICORN", "MAKARA"],
+      ["AQUARIUS", "KUMBHA"],
+      ["PISCES", "MEENA"],
+    ];
+
+    for (const group of ZODIAC_GROUPS) {
+      const sInGroup = group.some((alias) => s.includes(alias));
+      const wInGroup = group.some((alias) => w.includes(alias));
+      if (sInGroup && wInGroup) return true;
+    }
+
+    return false;
   }
 
   private calculatePrize(

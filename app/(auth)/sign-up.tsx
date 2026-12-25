@@ -1,5 +1,4 @@
-import { useSignUp, useOAuth } from "@clerk/clerk-expo";
-import * as WebBrowser from "expo-web-browser";
+import { useSignUp, useSSO } from "@clerk/clerk-expo";
 import * as Linking from "expo-linking";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
@@ -18,12 +17,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useWarmUpBrowser } from "./sign-in";
 
-WebBrowser.maybeCompleteAuthSession();
-
 export default function SignUpScreen() {
   useWarmUpBrowser();
   const { isLoaded, signUp, setActive } = useSignUp();
-  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const { startSSOFlow } = useSSO();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -36,16 +33,24 @@ export default function SignUpScreen() {
   const onSelectAuth = useCallback(async () => {
     try {
       const redirectUrl = Linking.createURL('/oauth-native-callback');
-      const { createdSessionId, setActive: setActiveOAuth } = await startOAuthFlow({ redirectUrl });
-      if (createdSessionId && setActiveOAuth) {
-        // Just activate the session. The _layout.tsx guard will handle navigation.
-        await setActiveOAuth({ session: createdSessionId });
+      const { createdSessionId, setActive: setActiveSSO, signUp: ssoSignUp } = await startSSOFlow({
+        strategy: 'oauth_google',
+        redirectUrl,
+      });
+      if (createdSessionId && setActiveSSO) {
+        await setActiveSSO({ session: createdSessionId });
+        router.replace('/(tabs)');
+      } else if (ssoSignUp?.status === 'missing_requirements') {
+        Alert.alert(
+          'Additional Info Required',
+          'Please complete your account details in Clerk settings (missing requirements).',
+        );
       }
     } catch (err: any) {
       console.error("OAuth error", err);
-      Alert.alert("Google Sign-In Failed", err.message ?? "Please try again.");
+      Alert.alert("Google Sign-In Failed", err.errors?.[0]?.message ?? err.message ?? "Please try again.");
     }
-  }, []);
+  }, [startSSOFlow, router]);
 
   const onSignUpPress = async () => {
     if (!isLoaded) return;

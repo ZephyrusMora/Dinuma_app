@@ -73,25 +73,35 @@ export default function ResultsScreen() {
     try {
       setIsLoading(true);
 
-      let query = supabase.from("jaya_draws").select("*");
+      let nlbQuery = supabase.from("jaya_draws").select("*");
+      let dlbQuery = supabase.from("dlb_draws").select("*");
 
       if (activeTab === t("results.tabPast") && drawNo.trim() !== "") {
-        query = query.eq("draw_no", parseInt(drawNo, 10));
+        const parsedDrawNo = parseInt(drawNo, 10);
+        nlbQuery = nlbQuery.eq("draw_no", parsedDrawNo);
+        dlbQuery = dlbQuery.eq("draw_no", String(parsedDrawNo));
       } else {
         const dateString = getLocalDateString(targetDate);
-        query = query.eq("date", dateString);
+        nlbQuery = nlbQuery.eq("date", dateString);
+        dlbQuery = dlbQuery.eq("date", dateString);
       }
 
-      const { data, error } = await query.order("lottery_name", {
-        ascending: true,
-      });
+      const [nlbRes, dlbRes] = await Promise.all([
+        nlbQuery.order("lottery_name", { ascending: true }),
+        dlbQuery.order("lottery_name", { ascending: true }),
+      ]);
 
-      if (error) {
-        console.error("Error fetching results:", error);
-        setResults([]);
-      } else {
-        setResults(data || []);
+      if (nlbRes.error) {
+        console.error("Error fetching NLB results:", nlbRes.error);
       }
+      if (dlbRes.error) {
+        console.error("Error fetching DLB results:", dlbRes.error);
+      }
+
+      const combined = [...(nlbRes.data || []), ...(dlbRes.data || [])].sort(
+        (a, b) => (a.lottery_name || "").localeCompare(b.lottery_name || ""),
+      );
+      setResults(combined);
     } catch (err) {
       console.error("Exception fetching results:", err);
       setResults([]);
@@ -270,6 +280,26 @@ export default function ResultsScreen() {
                           <Text style={styles.ballNumberText}>{num}</Text>
                         </View>
                       ))}
+
+                    {/* Render DLB Special Number (e.g. Kapruka, Waasi) */}
+                    {item.special_number !== null &&
+                      item.special_number !== undefined &&
+                      String(item.special_number).trim() !== "" && (
+                        <View style={[styles.ball, styles.ballSpecialNumber]}>
+                          <Text style={styles.ballSpecialText}>
+                            {item.special_number}
+                          </Text>
+                        </View>
+                      )}
+
+                    {/* Render DLB Special Symbol (e.g. Lagna Wasana Zodiac) */}
+                    {Boolean(item.special_symbol?.trim()) && (
+                      <View style={styles.ballSpecialSymbol}>
+                        <Text style={styles.ballSpecialText}>
+                          {item.special_symbol}
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 </View>
               );
@@ -497,6 +527,26 @@ const styles = StyleSheet.create({
   ballNumberText: {
     color: "#000000",
     fontSize: 16,
+    fontWeight: "700",
+  },
+  ballSpecialNumber: {
+    backgroundColor: "#3B82F6",
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+  },
+  ballSpecialSymbol: {
+    paddingHorizontal: 14,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#8B5CF6",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+  },
+  ballSpecialText: {
+    color: "#FFFFFF",
+    fontSize: 13,
     fontWeight: "700",
   },
 });
