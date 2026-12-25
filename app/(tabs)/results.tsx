@@ -1,3 +1,4 @@
+import { getLotteryBoard, getLotteryLogo } from "@/src/lib/lotteryAssets";
 import { supabase } from "@/src/lib/supabase";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -127,20 +128,10 @@ export default function ResultsScreen() {
 
   // Get lottery image styling
   const getLotteryDisplayInfo = (lotteryName: string) => {
-    const nameUpper = lotteryName.toUpperCase();
-    if (nameUpper.includes("MAHAJANA") || nameUpper.includes("මහජන")) {
-      return { image: require("../../assets/images/mahajana-sampatha-logo.png") };
-    } else if (nameUpper.includes("GOVI") || nameUpper.includes("ගොවි")) {
-      return { image: require("../../assets/images/govisetha-logo.png") };
-    } else if (nameUpper.includes("DHANA") || nameUpper.includes("ධන")) {
-      return { image: require("../../assets/images/dhana-nidanaya-logo.png") };
-    } else if (nameUpper.includes("MEGA") || nameUpper.includes("මෙගා")) {
-      return { image: require("../../assets/images/mega-power-logo.png") };
-    } else if (nameUpper.includes("SUBA") || nameUpper.includes("සුබ")) {
-      return { image: require("../../assets/images/nlb-jaya-logo.png") };
-    } else {
-      return { image: require("../../assets/images/nlb-jaya-logo.png") };
-    }
+    return {
+      image: getLotteryLogo(lotteryName),
+      board: getLotteryBoard(lotteryName),
+    };
   };
 
   return (
@@ -252,9 +243,14 @@ export default function ResultsScreen() {
                             { defaultValue: item.lottery_name },
                           )}
                         </Text>
-                        <Text style={styles.drawDate}>
-                          {formatDisplayDate(new Date(item.date))}
-                        </Text>
+                        <View style={styles.lottoSubRow}>
+                          <View style={styles.boardBadge}>
+                            <Text style={styles.boardBadgeText}>{info.board}</Text>
+                          </View>
+                          <Text style={styles.drawDate}>
+                            {formatDisplayDate(new Date(item.date))}
+                          </Text>
+                        </View>
                       </View>
                     </View>
                     <Text style={styles.drawNo}>
@@ -548,5 +544,25 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 13,
     fontWeight: "700",
+  },
+  lottoSubRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 3,
+  },
+  boardBadge: {
+    backgroundColor: "rgba(148, 163, 184, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  boardBadgeText: {
+    color: "#CBD5E1",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.4,
   },
 });

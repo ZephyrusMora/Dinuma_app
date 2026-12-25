@@ -1,3 +1,4 @@
+import { getLotteryBoard, getLotteryLogo } from "@/src/lib/lotteryAssets";
 import { Ticket } from "@/src/models/Ticket";
 import { LotteryManager } from "@/src/singletons/LotteryManager";
 import { useUser } from "@clerk/clerk-expo";
@@ -97,32 +98,12 @@ export default function HistoryScreen() {
   };
 
   const getLotteryDisplayInfo = (type: string) => {
-    const infoMap: Record<string, { image: any }> = {
-      MAHAJANA_SAMPATHA: {
-        image: require("../../assets/images/mahajana-sampatha-logo.png"),
-      },
-      GOVISETHA: {
-        image: require("../../assets/images/govisetha-logo.png"),
-      },
-      DHANA_NIDHANAYA: {
-        // Fixed spelling: your file is dhana-nidanaya-logo.png (missing 'h')
-        image: require("../../assets/images/dhana-nidanaya-logo.png"),
-      },
-      MEGA_POWER: {
-        image: require("../../assets/images/mega-power-logo.png"),
-      },
-      SUBA_DAWASAK: {
-        image: require("../../assets/images/nlb-jaya-logo.png"),
-      },
-    };
-    const info = infoMap[type] || {
-      image: require("../../assets/images/nlb-jaya-logo.png"), 
-    };
     return {
       name: t(`lotteries.${type.toLowerCase().replace(/ /g, "_")}`, {
         defaultValue: type,
       }),
-      ...info,
+      image: getLotteryLogo(type),
+      board: getLotteryBoard(type),
     };
   };
 
@@ -252,9 +233,14 @@ export default function HistoryScreen() {
                     <View style={styles.hIcon}>{renderIcon(info)}</View>
                     <View style={styles.hInfo}>
                       <Text style={styles.hName}>{info.name}</Text>
-                      <Text style={styles.hMeta}>
-                        #{ticket.getDrawNumber()} • {date.toLocaleDateString()}
-                      </Text>
+                      <View style={styles.hSubRow}>
+                        <View style={styles.boardBadge}>
+                          <Text style={styles.boardBadgeText}>{info.board}</Text>
+                        </View>
+                        <Text style={styles.hMeta}>
+                          #{ticket.getDrawNumber()} • {date.toLocaleDateString()}
+                        </Text>
+                      </View>
                     </View>
                   </View>
                   <View style={styles.hRight}>
@@ -495,5 +481,25 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: "#10B981",
     marginTop: 2,
+  },
+  hSubRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 3,
+  },
+  boardBadge: {
+    backgroundColor: "rgba(148, 163, 184, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  boardBadgeText: {
+    color: "#CBD5E1",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.4,
   },
 });

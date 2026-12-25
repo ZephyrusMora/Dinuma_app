@@ -441,7 +441,21 @@ export class Parser {
         };
       }
 
-      case LotteryType.SHANIDA:
+      case LotteryType.SHANIDA: {
+        // Format: F 01 03 07 58 70066 (letter + 4 numbers + optional 5-digit special draw number)
+        const m = payload.match(
+          /([A-Za-z])\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)(?:\s+(\d+))?/,
+        );
+        if (!m) {
+          throw new Error(`Failed to parse Shanida numbers: ${payload}`);
+        }
+        return {
+          numbers: [m[2], m[3], m[4], m[5]],
+          letter: m[1].toUpperCase(),
+          specialComponent: m[6] ?? null,
+        };
+      }
+
       case LotteryType.SUPER_BALL:
       case LotteryType.ADA_KOTIPATHI:
       default: {

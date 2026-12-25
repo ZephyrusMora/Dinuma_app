@@ -25,6 +25,7 @@ import { Ticket } from "@/src/models/Ticket";
 import { User } from "@/src/models/User";
 import { QRScannerService } from "@/src/services/QRScannerService";
 import { SupabaseDatabaseService } from "@/src/services/SupabaseDatabaseService";
+import { getLotteryBoard, getLotteryLogo } from "@/src/lib/lotteryAssets";
 import { LotteryManager } from "@/src/singletons/LotteryManager";
 import { Validator } from "@/src/singletons/Validator";
 
@@ -100,31 +101,12 @@ export default function HomeScreen() {
   };
 
   const getLotteryDisplayInfo = (type: string) => {
-    const infoMap: Record<string, { image: any }> = {
-      MAHAJANA_SAMPATHA: {
-        image: require("../../assets/images/mahajana-sampatha-logo.png"),
-      },
-      GOVISETHA: {
-        image: require("../../assets/images/govisetha-logo.png"),
-      },
-      DHANA_NIDHANAYA: {
-        image: require("../../assets/images/dhana-nidanaya-logo.png"),
-      },
-      MEGA_POWER: {
-        image: require("../../assets/images/mega-power-logo.png"),
-      },
-      SUBA_DAWASAK: {
-        image: require("../../assets/images/nlb-jaya-logo.png"),
-      },
-    };
-    const info = infoMap[type] || {
-      image: require("../../assets/images/nlb-jaya-logo.png"),
-    };
     return {
       name: t(`lotteries.${type.toLowerCase().replace(/ /g, "_")}`, {
         defaultValue: type,
       }),
-      ...info,
+      image: getLotteryLogo(type),
+      board: getLotteryBoard(type),
     };
   };
 
@@ -567,10 +549,15 @@ export default function HomeScreen() {
                     </View>
                     <View style={styles.lotteryMeta}>
                       <Text style={styles.lotteryName}>{info.name}</Text>
-                      <Text style={styles.lotteryDate}>
-                        {t("home.drawNum")}
-                        {ticket.getDrawNumber()}
-                      </Text>
+                      <View style={styles.lotterySubRow}>
+                        <View style={styles.boardBadge}>
+                          <Text style={styles.boardBadgeText}>{info.board}</Text>
+                        </View>
+                        <Text style={styles.lotteryDate}>
+                          {t("home.drawNum")}
+                          {ticket.getDrawNumber()}
+                        </Text>
+                      </View>
                     </View>
                   </View>
                   <View
@@ -659,6 +646,11 @@ export default function HomeScreen() {
                   {scannedTicket.getScannedLetter() && (
                     <Text style={styles.scanResultDetail}>
                       Letter: {scannedTicket.getScannedLetter()}
+                    </Text>
+                  )}
+                  {scannedTicket.getScannedSpecialComponent() && (
+                    <Text style={styles.scanResultDetail}>
+                      Special: {scannedTicket.getScannedSpecialComponent()}
                     </Text>
                   )}
                 </>
@@ -1013,5 +1005,25 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "500",
     fontSize: 16,
+  },
+  lotterySubRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 3,
+  },
+  boardBadge: {
+    backgroundColor: "rgba(148, 163, 184, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(148, 163, 184, 0.35)",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  boardBadgeText: {
+    color: "#CBD5E1",
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.4,
   },
 });
