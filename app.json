@@ -14,7 +14,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FEF7E5",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -77,6 +77,12 @@
       "eas": {
         "projectId": "31ea4955-57c3-4a1c-8830-36a5e3606f74"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/31ea4955-57c3-4a1c-8830-36a5e3606f74"
     },
     "owner": "nethulnanayakkara"
   }
